@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 3. Ambil Lokasi GPS
   let currentLat = "";
   let currentLng = "";
-  const btnGps = document.getElementById("btn-gps") || document.querySelector(".button-gps");
+  const btnGps = document.getElementById("btn-gps") || document.getElementById("get-location") || document.querySelector(".button-gps");
   const gpsStatus = document.querySelector(".gps-status");
   const mapLink = document.querySelector(".map-link");
   const mapCaption = document.querySelector(".map-caption");
@@ -60,7 +60,10 @@ document.addEventListener("DOMContentLoaded", () => {
             gpsStatus.classList.add("success");
           }
           if (mapCaption) mapCaption.textContent = `Titik GPS: ${currentLat}, ${currentLng}`;
-          if (mapLink) mapLink.href = `https://www.google.com/maps?q=${currentLat},${currentLng}`;
+          if (mapLink) {
+            mapLink.href = `https://www.google.com/maps?q=${currentLat},${currentLng}`;
+            mapLink.hidden = false;
+          }
         },
         () => {
           if (gpsStatus) gpsStatus.textContent = "Gagal mengambil GPS. Pastikan izin lokasi aktif.";
@@ -88,15 +91,19 @@ document.addEventListener("DOMContentLoaded", () => {
       submitBtn.textContent = "Mengirim Laporan...";
 
       const tipePelapor = reportForm.querySelector('input[type="radio"]:checked')?.parentElement?.textContent?.trim() || "Warga / Keluarga";
-      const inputs = reportForm.querySelectorAll('input[type="text"], input[type="tel"]');
-      const selectDisabilitas = reportForm.querySelector("select")?.value || "Belum diketahui";
-      const textareaKondisi = reportForm.querySelector("textarea")?.value || "";
+      const namaPelapor = document.getElementById("namaPelapor")?.value?.trim() || "-";
+      const nomorHp = document.getElementById("nomorHp")?.value?.trim() || "-";
+      const namaWarga = document.getElementById("namaWarga")?.value?.trim() || "-";
+      const selectDisabilitas = document.getElementById("jenisDisabilitas")?.value || "Belum diketahui";
+      const alamat = document.getElementById("alamat")?.value?.trim() || "-";
+      const textareaKondisi = reportForm.querySelector("textarea")?.value?.trim() || "-";
 
       const bantuanList = [];
-      reportForm.querySelectorAll('.check-list input[type="checkbox"]:checked').forEach((cb) => {
+      reportForm.querySelectorAll('input[type="checkbox"]:checked').forEach((cb) => {
         const labelText = cb.parentElement.textContent.trim();
+        if (labelText.toLowerCase().includes("saya menyatakan")) return;
         if (labelText.startsWith("Lainnya")) {
-          const ketLainnya = cb.parentElement.querySelector('input[type="text"]')?.value?.trim();
+          const ketLainnya = cb.parentElement.querySelector('input')?.value?.trim();
           bantuanList.push(ketLainnya ? `Lainnya: ${ketLainnya}` : "Lainnya");
         } else {
           bantuanList.push(labelText);
@@ -106,11 +113,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const payload = {
         action: "submitLaporan",
         tipePelapor,
-        namaPelapor: inputs[0]?.value || "",
-        nomorHp: inputs[1]?.value || "",
-        namaWarga: inputs[2]?.value || "",
+        namaPelapor,
+        nomorHp,
+        namaWarga,
         jenisDisabilitas: selectDisabilitas,
-        alamat: inputs[3]?.value || "",
+        alamat,
         latitude: currentLat,
         longitude: currentLng,
         kondisi: textareaKondisi,
@@ -315,11 +322,11 @@ document.addEventListener("DOMContentLoaded", () => {
           <button type="button" onclick="bukaModalIdentitas(${item.rowNumber})" style="background:#fef3c7; color:#92400e; border:1px solid #fde68a; padding:5px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; width:100%; margin-bottom:4px;">🪪 Lengkapi NIK / KTP</button>
           <button type="button" onclick="isiPemeriksaanDariTiket('${item.idTiket}', '${String(item.namaWarga).replace(/'/g, "")}', '${item.nik || ""}')" style="background:#e4eeea; color:#07583f; border:none; padding:5px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; width:100%;">🩺 Input Medis</button>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:4px;">
-         <button type="button" onclick="bukaModalCatatan(${item.rowNumber})" style="background:#e0e7ff; color:#3730a3; border:none; padding:5px 4px; border-radius:6px; font-size:10.5px; font-weight:700; cursor:pointer;">📝 Catatan</button>
-         <button type="button" onclick="cetakResumePasien(${item.rowNumber})" style="background:#f3f4f6; color:#1f2937; border:1px solid #d1d5db; padding:5px 4px; border-radius:6px; font-size:10.5px; font-weight:700; cursor:pointer;">🖨 Resume</button>
-       </div>
-       <button type="button" onclick="hapusLaporan(${item.rowNumber}, '${item.idTiket}')" style="background:#fee2e2; color:#991b1b; border:none; padding:4px 8px; border-radius:6px; font-size:10.5px; font-weight:700; cursor:pointer; width:100%; margin-top:4px;">🗑 Hapus</button>
-          </td>
+            <button type="button" onclick="bukaModalCatatan(${item.rowNumber})" style="background:#e0e7ff; color:#3730a3; border:none; padding:5px 4px; border-radius:6px; font-size:10.5px; font-weight:700; cursor:pointer;">📝 Catatan</button>
+            <button type="button" onclick="cetakResumePasien(${item.rowNumber})" style="background:#f3f4f6; color:#1f2937; border:1px solid #d1d5db; padding:5px 4px; border-radius:6px; font-size:10.5px; font-weight:700; cursor:pointer;">🖨 Resume</button>
+          </div>
+          <button type="button" onclick="hapusLaporan(${item.rowNumber}, '${item.idTiket}')" style="background:#fee2e2; color:#991b1b; border:none; padding:4px 8px; border-radius:6px; font-size:10.5px; font-weight:700; cursor:pointer; width:100%; margin-top:4px;">🗑 Hapus</button>
+        </td>
       </tr>`;
     });
 
@@ -533,6 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sessionStorage.removeItem("sipandu_petugas");
     dashboardDialog.close();
   });
+
   // === FITUR BARU 1: MODAL CATATAN & JADWAL KUNJUNGAN ===
   const catDialog = document.getElementById("catatan-dialog");
   window.bukaModalCatatan = (rowNumber) => {
