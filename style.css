@@ -186,11 +186,41 @@ body.high-contrast .hero-copy p,body.high-contrast small{color:#102f27}
    TAMPILAN KHUSUS HP (LAYAR <= 768px)
    Tampilan komputer tidak akan berubah
 ========================================= */
-@media (max-width: 768px) {
-  /* 1. Rapatkan jarak tepi layar */
-  body {
-    font-size: 14px;
-  }
+.form-section input:not([type="checkbox"]):not([type="radio"]),
+.form-section select,
+.form-section textarea,
+.button-submit {
+  width: 100% !important;
+  font-size: 15px !important; /* Mencegah auto-zoom di iPhone */
+}
+
+/* Kembalikan ukuran normal & rapikan posisi checkbox di HP */
+.form-section input[type="checkbox"],
+.form-section input[type="radio"] {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+
+/* Rapikan baris teks + checkbox agar sejajar ke kiri */
+.form-section label:has(input[type="checkbox"]),
+.checkbox-group label,
+.checkbox-item,
+.consent-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  text-align: left !important;
+}
+
+/* Rapikan input "Lainnya" agar tidak terpotong di sebelah kanan */
+.form-section input[type="text"][placeholder*="Tuliskan"],
+.lainnya-input {
+  width: 100% !important;
+  min-width: 0 !important;
+}
 
   /* 2. Menu navigasi atas & tombol Login rapi di HP */
   .main-nav {
