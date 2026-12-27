@@ -1,5 +1,5 @@
 // URL WEB APP APPS SCRIPT ANDA:
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCt812mEnj_qaCt7TsOjCubnkKwLbBnL4eI_s6ad9rUyMCR1sYmOhokobMeaRp4HjZ6g/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJewnnVb9p2SomC_daReR2KGKF8V4YvHPcLf70vsWNwdveXZjkHr16dRSQwadrA8Pg/exec";
 
 document.addEventListener("DOMContentLoaded", () => {
   // 1. Tahun otomatis di footer
